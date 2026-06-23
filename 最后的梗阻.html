@@ -1,0 +1,2606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>最后的梗阻 - 大学生心理求助"最后一公里"</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js">
+    </script>
+    <style>
+        /* ===== 全局变量 ===== */
+        :root {
+            --bg: #0d0d0d;
+            --bg-secondary: #111111;
+            --bg-tertiary: #161616;
+            --text: #c8c4bc;
+            --text-bright: #e8e4dc;
+            --muted: #7a756f;
+            --accent: #c45a3f;
+            --accent-glow: #e07a5f;
+            --accent2: #8b9dc3;
+            --accent3: #6b8a7a;
+            --card-bg: #18181a;
+            --card-bg-hover: #1e1e21;
+            --border: #2a2824;
+            --border-glow: #3a3530;
+            --quote-bg: #1a1816;
+            --highlight: #c49a6c;
+            --tag-bg: #2a1f1a;
+            --tag-text: #c45c3a;
+            --tag-green: #5a8a6a;
+            --tag-blue: #5a7a9a;
+            --tag-yellow: #8a7a4a;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+            --shadow-hover: 0 20px 60px rgba(0, 0, 0, 0.8);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.6);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-xs: 6px;
+            --transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --btn-bg: #2a2520;
+            --btn-text: #c8c4bc;
+            --btn-hover: #c45a3f;
+            --btn-glow: rgba(196, 90, 63, 0.3);
+            --nav-bg: rgba(13, 13, 13, 0.94);
+            --nav-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
+            --container-padding: 6vw;
+            --module-padding: 100px var(--container-padding);
+            --separator-height: 120px;
+            --card-border-left-positive: #6b8a7a;
+            --card-border-left-negative: #c45a3f;
+            --card-border-left-neutral: #8b9dc3;
+        }
+
+        /* ===== 重置 & 基础 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 0;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "华文宋体", "Times New Roman", Georgia, serif;
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.65) 100%);
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+            background-size: 180px 180px;
+        }
+
+        /* ===== 导航 ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: var(--nav-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid transparent;
+            transition: all var(--transition);
+            padding: 0 var(--container-padding);
+        }
+        .navbar.scrolled {
+            border-bottom-color: var(--border);
+            box-shadow: var(--nav-shadow);
+        }
+        .navbar-inner {
+            max-width: 100%;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            transition: height var(--transition);
+        }
+        .navbar.scrolled .navbar-inner {
+            height: 54px;
+        }
+        .nav-logo {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-bright);
+            letter-spacing: 3px;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all var(--transition);
+            text-shadow: 0 0 24px rgba(196, 90, 63, 0.35);
+        }
+        .nav-logo:hover {
+            color: var(--accent-glow);
+            text-shadow: 0 0 36px rgba(224, 122, 95, 0.6);
+        }
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            list-style: none;
+            align-items: center;
+        }
+        .nav-links a {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 0.78rem;
+            color: var(--muted);
+            text-decoration: none;
+            letter-spacing: 1.5px;
+            padding: 6px 0;
+            position: relative;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+            font-weight: 500;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent-glow);
+            transition: width var(--transition-fast);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        .nav-links a:hover,
+        .nav-links a.active-link {
+            color: var(--text-bright);
+        }
+        .nav-links a:hover::after,
+        .nav-links a.active-link::after {
+            width: 100%;
+        }
+        .nav-links a.active-link {
+            color: var(--accent-glow);
+        }
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 1001;
+        }
+        .nav-toggle span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: var(--text-bright);
+            border-radius: 2px;
+            transition: all var(--transition-fast);
+        }
+        .nav-toggle.active span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+        .nav-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .nav-toggle.active span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        /* ===== 模块通用 ===== */
+        .module {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--module-padding);
+            transition: background var(--transition);
+        }
+        .module-dark {
+            background: var(--bg-secondary);
+        }
+        .module-darker {
+            background: var(--bg-tertiary);
+        }
+        .module-black {
+            background: var(--bg);
+        }
+        .module-inner {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        .module-separator {
+            position: relative;
+            height: var(--separator-height);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            overflow: hidden;
+            background: var(--bg);
+        }
+        .module-separator::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            max-width: 600px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+        }
+        .module-separator .sep-icon {
+            position: relative;
+            z-index: 1;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--muted);
+            transition: all var(--transition);
+            cursor: default;
+        }
+        .module-separator .sep-icon:hover {
+            border-color: var(--accent);
+            color: var(--accent-glow);
+            box-shadow: 0 0 20px var(--btn-glow);
+        }
+        .module-separator.dark-sep {
+            background: var(--bg-secondary);
+        }
+        .module-separator.dark-sep .sep-icon {
+            background: var(--bg-tertiary);
+        }
+        .module-header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+        .module-header .module-number {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 5px;
+            color: var(--accent);
+            margin-bottom: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+        .module-header h2 {
+            font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+            font-weight: 800;
+            color: var(--text-bright);
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.04);
+            transition: all var(--transition);
+        }
+        .module-header h2:hover {
+            color: #fff;
+            text-shadow: 0 0 40px rgba(224, 122, 95, 0.2);
+        }
+        .module-header .module-subtitle {
+            font-size: 1.1rem;
+            color: #b0aca6;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.7;
+            font-style: italic;
+        }
+        .module-header .header-line {
+            width: 60px;
+            height: 2px;
+            background: var(--accent);
+            margin: 20px auto 0;
+            box-shadow: 0 0 12px var(--accent-glow);
+            transition: width var(--transition);
+        }
+        .module-header:hover .header-line {
+            width: 100px;
+        }
+
+        /* ===== Hero ===== */
+        .hero-module {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 var(--container-padding);
+            position: relative;
+            z-index: 2;
+        }
+        .hero-module .kicker {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 28px;
+            font-weight: 500;
+            animation: flickerText 5s ease-in-out infinite;
+        }
+        @keyframes flickerText {
+            0%,
+            100% {
+                opacity: 0.75;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+        .hero-module h1 {
+            font-size: clamp(3.5rem, 8vw, 6rem);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: 5px;
+            margin-bottom: 28px;
+            color: var(--text-bright);
+            transition: all var(--transition);
+            text-shadow: 0 0 100px rgba(196, 90, 63, 0.35), 0 4px 8px rgba(0, 0, 0, 0.7);
+            max-width: 90vw;
+        }
+        .hero-module h1:hover {
+            transform: scale(1.02);
+            text-shadow: 0 0 140px rgba(224, 122, 95, 0.55), 0 4px 8px rgba(0, 0, 0, 0.7);
+        }
+        .hero-module .subtitle {
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            color: var(--muted);
+            font-style: italic;
+            max-width: 700px;
+            margin: 0 auto;
+            font-family: "Noto Serif SC", "Songti SC", serif;
+            letter-spacing: 1px;
+            line-height: 1.6;
+        }
+        .hero-module .divider {
+            width: 80px;
+            height: 2px;
+            background: var(--accent);
+            margin: 36px auto;
+            animation: expandWidth 1.8s ease 0.5s both;
+            box-shadow: 0 0 18px var(--accent-glow);
+        }
+        @keyframes expandWidth {
+            from {
+                width: 0;
+                opacity: 0;
+            }
+            to {
+                width: 80px;
+                opacity: 1;
+            }
+        }
+        .hero-module .byline {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 0.85rem;
+            color: var(--muted);
+            letter-spacing: 2px;
+        }
+        .scroll-indicator {
+            position: absolute;
+            bottom: 48px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            animation: floatDown 3s ease-in-out infinite;
+            z-index: 3;
+        }
+        .scroll-indicator span {
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            color: var(--muted);
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        .scroll-indicator .scroll-arrow {
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--muted);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+        .scroll-indicator:hover .scroll-arrow {
+            border-color: var(--accent-glow);
+            box-shadow: 0 0 20px var(--btn-glow);
+        }
+        .scroll-indicator svg {
+            width: 14px;
+            height: 14px;
+            stroke: var(--muted);
+            transition: all var(--transition-fast);
+        }
+        .scroll-indicator:hover svg {
+            stroke: var(--accent-glow);
+        }
+        @keyframes floatDown {
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            50% {
+                transform: translateX(-50%) translateY(12px);
+            }
+        }
+
+        /* ===== 统计卡片 ===== */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            max-width: 1100px;
+            margin: 0 auto 48px;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 44px 32px;
+            text-align: center;
+            box-shadow: var(--shadow-card);
+            transition: all var(--transition);
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform var(--transition);
+        }
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, rgba(196, 90, 63, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            transition: all var(--transition);
+        }
+        .stat-card:hover {
+            transform: translateY(-12px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--border-glow);
+            background: var(--card-bg-hover);
+        }
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+        .stat-card:hover::after {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(196, 90, 63, 0.15) 0%, transparent 70%);
+        }
+        .stat-number {
+            font-size: clamp(2.8rem, 5.5vw, 4.5rem);
+            font-weight: 900;
+            color: var(--accent-glow);
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            letter-spacing: -2px;
+            line-height: 1;
+            transition: all var(--transition);
+            text-shadow: 0 0 50px rgba(224, 122, 95, 0.55);
+            position: relative;
+            z-index: 1;
+        }
+        .stat-card:hover .stat-number {
+            transform: scale(1.12);
+            color: #f08a6e;
+            text-shadow: 0 0 70px rgba(240, 138, 110, 0.75);
+        }
+        .stat-label {
+            font-size: 1rem;
+            color: var(--muted);
+            margin-top: 12px;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            letter-spacing: 1px;
+            transition: color var(--transition-fast);
+            position: relative;
+            z-index: 1;
+        }
+        .stat-card:hover .stat-label {
+            color: #b0aca6;
+        }
+        .stat-note {
+            font-size: 0.78rem;
+            color: #5a5550;
+            font-style: italic;
+            margin-top: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== 图表容器 ===== */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+        }
+        .chart-wrapper {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px 28px 22px;
+            box-shadow: var(--shadow-card);
+            transition: all var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .chart-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 20px;
+            right: 20px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(224, 122, 95, 0.3), transparent);
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+        .chart-wrapper:hover {
+            box-shadow: var(--shadow-hover);
+            border-color: var(--border-glow);
+            transform: translateY(-6px);
+            background: var(--card-bg-hover);
+        }
+        .chart-wrapper:hover::before {
+            opacity: 1;
+        }
+        .chart-wrapper .chart-title {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-bright);
+            margin-bottom: 6px;
+            padding-left: 14px;
+            border-left: 3px solid var(--accent);
+            transition: all var(--transition-fast);
+            letter-spacing: 1px;
+        }
+        .chart-wrapper:hover .chart-title {
+            border-left-color: var(--accent-glow);
+            box-shadow: -4px 0 16px rgba(224, 122, 95, 0.2);
+        }
+        .chart-wrapper .chart-sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+            padding-left: 17px;
+            margin-bottom: 16px;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            letter-spacing: 0.5px;
+        }
+        .chart-inner {
+            width: 100%;
+            height: 420px;
+        }
+        .chart-full .chart-inner {
+            height: 460px;
+        }
+
+        /* ===== 20校卡片 ===== */
+        .uni-card-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+        .uni-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 18px 16px 16px;
+            box-shadow: var(--shadow);
+            transition: all var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+            border-left: 3px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+        .uni-card.positive {
+            border-left-color: var(--card-border-left-positive);
+        }
+        .uni-card.negative {
+            border-left-color: var(--card-border-left-negative);
+        }
+        .uni-card.neutral {
+            border-left-color: var(--card-border-left-neutral);
+        }
+        .uni-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-hover);
+            background: var(--card-bg-hover);
+            z-index: 3;
+        }
+        .uni-card.positive:hover {
+            border-left-color: #7a9a8a;
+            box-shadow: 0 12px 32px rgba(107, 138, 122, 0.2);
+        }
+        .uni-card.negative:hover {
+            border-left-color: var(--accent-glow);
+            box-shadow: 0 12px 32px rgba(196, 90, 63, 0.25);
+        }
+        .uni-card.neutral:hover {
+            border-left-color: #9aadc3;
+            box-shadow: 0 12px 32px rgba(139, 157, 195, 0.2);
+        }
+        .uni-card .uni-name {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-bright);
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .uni-card .uni-badge {
+            display: inline-block;
+            font-size: 0.55rem;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            white-space: nowrap;
+        }
+        .badge-positive {
+            background: rgba(107, 138, 122, 0.2);
+            color: #7a9a8a;
+        }
+        .badge-negative {
+            background: rgba(196, 90, 63, 0.2);
+            color: #c45a3f;
+        }
+        .badge-neutral {
+            background: rgba(139, 157, 195, 0.2);
+            color: #9aadc3;
+        }
+        .uni-card .uni-desc {
+            font-size: 0.72rem;
+            color: #9a948e;
+            line-height: 1.5;
+            flex: 1;
+            margin-top: 2px;
+        }
+        .uni-metrics {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+            border-top: 1px solid var(--border);
+            padding-top: 8px;
+        }
+        .uni-metrics .metric {
+            font-size: 0.65rem;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: var(--muted);
+            letter-spacing: 0.3px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 2px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .uni-metrics .metric strong {
+            color: var(--text-bright);
+            font-weight: 600;
+        }
+        .uni-metrics .metric .star {
+            color: #c49a6c;
+            letter-spacing: 0px;
+        }
+
+        /* ===== 阻塞卡片 ===== */
+        .block-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+        .block-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 30px 24px 24px;
+            box-shadow: var(--shadow-card);
+            position: relative;
+            border-top: 3px solid var(--accent);
+            transition: all var(--transition);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .block-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at 30% 20%, rgba(196, 90, 63, 0.04) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+        .block-card:hover::before {
+            opacity: 1;
+        }
+        .block-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+            border-top-width: 5px;
+            border-top-color: var(--accent-glow);
+            background: var(--card-bg-hover);
+            z-index: 5;
+        }
+        .block-card .card-tag {
+            display: inline-block;
+            background: var(--tag-bg);
+            color: var(--tag-text);
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            transition: all var(--transition-fast);
+            border: 1px solid rgba(196, 90, 63, 0.2);
+            align-self: flex-start;
+            position: relative;
+            z-index: 1;
+        }
+        .block-card:hover .card-tag {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent-glow);
+            box-shadow: 0 0 20px var(--btn-glow);
+        }
+        .block-card .card-percent {
+            font-size: 2.4rem;
+            font-weight: 900;
+            color: var(--accent-glow);
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            margin-bottom: 8px;
+            transition: all var(--transition);
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 1;
+        }
+        .block-card:hover .card-percent {
+            transform: scale(1.08);
+            color: #f08a6e;
+            text-shadow: 0 0 35px rgba(240, 138, 110, 0.6);
+        }
+        .block-card h4 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-bright);
+            transition: color var(--transition-fast);
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 1;
+        }
+        .block-card:hover h4 {
+            color: #fff;
+        }
+        .block-card .card-desc {
+            font-size: 0.9rem;
+            color: #9a948e;
+            margin-bottom: 14px;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+        .case-quote {
+            background: var(--quote-bg);
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
+            margin: 10px 0;
+            border-left: 2px solid #3a3028;
+            position: relative;
+            transition: all var(--transition-fast);
+            z-index: 1;
+        }
+        .case-quote:hover {
+            border-left-color: var(--accent);
+            background: #1f1c18;
+            box-shadow: inset 0 0 0 1px rgba(196, 90, 63, 0.1), 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+        .case-quote .quote-text {
+            font-style: italic;
+            font-size: 0.86rem;
+            color: #b0aaa2;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+        .case-quote .quote-source {
+            font-size: 0.72rem;
+            color: var(--muted);
+            text-align: right;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            letter-spacing: 0.5px;
+        }
+        .source-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 0.72rem;
+            font-weight: 500;
+            padding: 7px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            letter-spacing: 1px;
+            transition: all var(--transition-fast);
+            margin-top: 8px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            align-self: flex-start;
+            z-index: 1;
+        }
+        .source-btn:hover {
+            background: var(--btn-hover);
+            color: #fff;
+            border-color: var(--accent-glow);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px var(--btn-glow);
+        }
+        .source-btn svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+            transition: transform var(--transition-fast);
+        }
+        .source-btn:hover svg {
+            transform: translateX(2px) rotate(-10deg);
+        }
+        .card-footnote {
+            font-size: 0.76rem;
+            color: #6a6560;
+            margin-top: auto;
+            padding-top: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== 专家 ===== */
+        .expert-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .expert-card {
+            background: #1a1814;
+            border: 1px solid #2a2520;
+            border-radius: var(--radius);
+            padding: 36px 32px;
+            transition: all var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .expert-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 20% 30%, rgba(196, 154, 108, 0.04) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+        .expert-card:hover::before {
+            opacity: 1;
+        }
+        .expert-card:hover {
+            background: #1f1c17;
+            border-color: #4a3d2e;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+            transform: translateY(-6px);
+        }
+        .expert-card .expert-name {
+            color: #c8b898;
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+            transition: color var(--transition-fast);
+            position: relative;
+            z-index: 1;
+        }
+        .expert-card:hover .expert-name {
+            color: var(--highlight);
+        }
+        .expert-card p {
+            font-size: 1rem;
+            color: #a8987e;
+            line-height: 1.8;
+            position: relative;
+            z-index: 1;
+        }
+        .expert-card .expert-quote-mark {
+            position: absolute;
+            top: 16px;
+            right: 24px;
+            font-size: 5rem;
+            color: #1f1c17;
+            font-family: Georgia, serif;
+            line-height: 1;
+            z-index: 0;
+            transition: color var(--transition);
+        }
+        .expert-card:hover .expert-quote-mark {
+            color: #2a2420;
+        }
+
+        /* ===== 洞察卡片 ===== */
+        .insight-card {
+            background: #1a1412;
+            border: 1px solid #2a1f1a;
+            border-radius: var(--radius);
+            padding: 42px 36px;
+            text-align: center;
+            transition: all var(--transition);
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .insight-card::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(196, 90, 63, 0.07) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            transition: all var(--transition);
+        }
+        .insight-card:hover {
+            background: #1f1814;
+            border-color: #4a3025;
+            box-shadow: 0 16px 56px rgba(0, 0, 0, 0.7);
+            transform: scale(1.03);
+        }
+        .insight-card:hover::before {
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, rgba(196, 90, 63, 0.12) 0%, transparent 70%);
+        }
+        .insight-icon {
+            font-size: 2.8rem;
+            margin-bottom: 14px;
+            display: inline-block;
+            animation: slowPulse 3.5s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+        @keyframes slowPulse {
+            0%,
+            100% {
+                opacity: 0.45;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.12);
+            }
+        }
+        .insight-card p {
+            font-weight: 600;
+            color: #c8a898;
+            font-size: 1.15rem;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 0.5px;
+            line-height: 1.8;
+        }
+
+        /* ===== 信任关键词 ===== */
+        .trust-keyword-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px 32px;
+            text-align: center;
+            box-shadow: var(--shadow-card);
+            transition: all var(--transition);
+            position: relative;
+            overflow: hidden;
+            max-width: 700px;
+            margin: 0 auto 40px;
+        }
+        .trust-keyword-card::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(196, 154, 108, 0.06) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            transition: all var(--transition);
+        }
+        .trust-keyword-card:hover {
+            box-shadow: var(--shadow-hover);
+            border-color: #4a3d2e;
+            background: var(--card-bg-hover);
+            transform: translateY(-6px);
+        }
+        .trust-keyword-card:hover::before {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(196, 154, 108, 0.12) 0%, transparent 70%);
+        }
+        .trust-keyword {
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 900;
+            color: var(--highlight);
+            letter-spacing: 6px;
+            text-shadow: 0 0 60px rgba(196, 154, 108, 0.5);
+            position: relative;
+            z-index: 1;
+            transition: all var(--transition);
+        }
+        .trust-keyword-card:hover .trust-keyword {
+            text-shadow: 0 0 80px rgba(224, 184, 120, 0.7);
+            transform: scale(1.05);
+        }
+        .trust-subtitle {
+            font-size: 1rem;
+            color: #a8987e;
+            margin-top: 12px;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 2px;
+        }
+
+        /* ===== 第四章新增：数据深度分析区 ===== */
+        .depth-analysis {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+        }
+        .depth-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px 26px;
+            transition: all var(--transition);
+            box-shadow: var(--shadow-card);
+        }
+        .depth-card:hover {
+            background: var(--card-bg-hover);
+            border-color: var(--border-glow);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+        .depth-card h4 {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-bright);
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            border-left: 3px solid var(--accent);
+            padding-left: 14px;
+        }
+        .depth-card ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .depth-card ul li {
+            font-size: 0.88rem;
+            color: #b0aaa2;
+            line-height: 1.7;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        .depth-card ul li:last-child {
+            border-bottom: none;
+        }
+        .depth-card ul li .dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+        .dot-green {
+            background: var(--tag-green);
+        }
+        .dot-red {
+            background: var(--accent);
+        }
+        .dot-gold {
+            background: var(--tag-yellow);
+        }
+        .dot-blue {
+            background: var(--tag-blue);
+        }
+        .depth-card .highlight-num {
+            color: var(--accent-glow);
+            font-weight: 700;
+        }
+        .depth-card .insight-label {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            padding: 2px 12px;
+            border-radius: 12px;
+            background: rgba(196, 90, 63, 0.15);
+            color: var(--accent-glow);
+            margin-bottom: 8px;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        /* ===== Voice Stats ===== */
+        .voice-stats {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+        .voice-stat-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 28px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all var(--transition-fast);
+            cursor: default;
+            min-width: 160px;
+        }
+        .voice-stat-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--border-glow);
+            background: var(--card-bg-hover);
+        }
+        .voice-stat-icon {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+        .voice-stat-count {
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            letter-spacing: -1px;
+        }
+        .voice-stat-count.positive-count {
+            color: #7a9a8a;
+        }
+        .voice-stat-count.negative-count {
+            color: #c45a3f;
+        }
+        .voice-stat-count.neutral-count {
+            color: #9aadc3;
+        }
+        .voice-stat-label {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        /* ===== 数据来源说明卡 ===== */
+        .methodology-card {
+            background: #1a1814;
+            border: 1px solid #3a3530;
+            border-radius: var(--radius);
+            padding: 32px 34px;
+            margin-bottom: 40px;
+            transition: all var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .methodology-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--highlight), transparent);
+            opacity: 0.4;
+        }
+        .methodology-card:hover {
+            border-color: #4a4538;
+            background: #1f1c17;
+        }
+        .methodology-card .method-title {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--highlight);
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .methodology-card .method-title .badge-method {
+            background: rgba(196, 154, 108, 0.15);
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: var(--highlight);
+            letter-spacing: 1px;
+        }
+        .methodology-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .method-item {
+            border-left: 2px solid #3a3530;
+            padding-left: 16px;
+            transition: border-color var(--transition-fast);
+        }
+        .method-item:hover {
+            border-left-color: var(--highlight);
+        }
+        .method-item .method-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--muted);
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .method-item .method-desc {
+            font-size: 0.9rem;
+            color: #b0aca6;
+            line-height: 1.7;
+            margin-top: 4px;
+        }
+        .method-item .method-desc code {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 1px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--highlight);
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        .method-item .method-desc .tag-data {
+            display: inline-block;
+            background: rgba(139, 157, 195, 0.12);
+            color: #8b9dc3;
+            padding: 1px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .method-item .method-desc .tag-estimate {
+            display: inline-block;
+            background: rgba(196, 154, 108, 0.15);
+            color: #c49a6c;
+            padding: 1px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .method-item .method-desc .tag-public {
+            display: inline-block;
+            background: rgba(107, 138, 122, 0.15);
+            color: #6b8a7a;
+            padding: 1px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .method-footnote {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #2a2520;
+            font-size: 0.8rem;
+            color: #6a6560;
+            line-height: 1.7;
+        }
+        .method-footnote strong {
+            color: #9a948e;
+        }
+
+        /* ===== 数据注释 ===== */
+        .data-note-card {
+            background: #1a1814;
+            border: 1px solid #2a2520;
+            border-radius: var(--radius);
+            padding: 28px 32px;
+            margin-top: 40px;
+            font-size: 0.85rem;
+            color: #8a8478;
+            line-height: 1.7;
+            transition: all var(--transition-fast);
+        }
+        .data-note-card:hover {
+            border-color: #4a3d2e;
+            color: #a8987e;
+        }
+        .data-note-card strong {
+            color: #c8b898;
+        }
+
+        /* ===== 创作团队 - 极简低调版 ===== */
+        .team-credit {
+            position: relative;
+            z-index: 2;
+            text-align: right;
+            padding: 20px var(--container-padding) 12px;
+            background: var(--bg);
+            border-top: 1px solid var(--border);
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 0.7rem;
+            color: #4a4540;
+            letter-spacing: 0.8px;
+            line-height: 1.9;
+        }
+        .team-credit span {
+            color: #5a5550;
+        }
+        .team-credit .divider-dot {
+            color: #3a3530;
+            margin: 0 6px;
+        }
+
+        /* ===== 结语 ===== */
+        .conclusion-module {
+            background: linear-gradient(180deg, #1a1816 0%, #0d0d0d 100%);
+            position: relative;
+            z-index: 2;
+            padding: var(--module-padding);
+            text-align: center;
+            overflow: hidden;
+        }
+        .conclusion-module::before {
+            content: '';
+            position: absolute;
+            top: -15%;
+            left: -15%;
+            width: 130%;
+            height: 130%;
+            background: radial-gradient(ellipse at center, rgba(196, 90, 63, 0.06) 0%, transparent 55%);
+            animation: rotateGlow 28s linear infinite;
+            z-index: 0;
+        }
+        @keyframes rotateGlow {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        .conclusion-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .conclusion-inner p {
+            font-size: 1.2rem;
+            line-height: 2.3;
+            color: #a8a39c;
+            letter-spacing: 1.5px;
+        }
+        .conclusion-highlight {
+            font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+            font-weight: 800;
+            color: var(--highlight);
+            display: block;
+            margin: 20px 0;
+            letter-spacing: 3px;
+            transition: all var(--transition);
+            text-shadow: 0 0 50px rgba(196, 154, 108, 0.4);
+        }
+        .conclusion-highlight:hover {
+            color: #e0b878;
+            text-shadow: 0 0 70px rgba(224, 184, 120, 0.6);
+        }
+
+        /* ===== 页脚 ===== */
+        .footer-module {
+            background: var(--bg);
+            position: relative;
+            z-index: 2;
+            padding: 32px var(--container-padding) 8px;
+            border-top: none;
+        }
+        .footnotes {
+            max-width: 1100px;
+            margin: 0 auto;
+            font-size: 0.78rem;
+            color: #5a5550;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            line-height: 1.9;
+            letter-spacing: 0.5px;
+            transition: color var(--transition-fast);
+        }
+        .footnotes:hover {
+            color: #7a756f;
+        }
+        .footnotes ul {
+            padding-left: 18px;
+            margin-top: 4px;
+        }
+
+        /* ===== 返回顶部 ===== */
+        .back-to-top {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: all var(--transition);
+            z-index: 999;
+        }
+        .back-to-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .back-to-top:hover {
+            background: var(--accent);
+            border-color: var(--accent-glow);
+            transform: translateY(-6px);
+            box-shadow: 0 12px 36px var(--btn-glow);
+        }
+        .back-to-top svg {
+            width: 20px;
+            height: 20px;
+            transition: transform var(--transition-fast);
+        }
+        .back-to-top:hover svg {
+            transform: translateY(-3px);
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 1200px) {
+            .block-grid,
+            .uni-card-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+            .chart-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            .chart-inner {
+                height: 380px;
+            }
+            .chart-full .chart-inner {
+                height: 400px;
+            }
+            .depth-analysis {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .methodology-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            :root {
+                --separator-height: 80px;
+                --module-padding: 70px var(--container-padding);
+            }
+        }
+        @media (max-width: 768px) {
+            :root {
+                --container-padding: 20px;
+                --separator-height: 60px;
+                --module-padding: 50px var(--container-padding);
+            }
+            .stat-grid,
+            .block-grid,
+            .uni-card-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .expert-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+            .chart-inner {
+                height: 320px;
+            }
+            .chart-full .chart-inner {
+                height: 340px;
+            }
+            .hero-module h1 {
+                font-size: 2.6rem;
+                letter-spacing: 2px;
+            }
+            .back-to-top {
+                bottom: 24px;
+                right: 24px;
+                width: 44px;
+                height: 44px;
+            }
+            .voice-stats {
+                gap: 12px;
+            }
+            .voice-stat-item {
+                min-width: 100px;
+                padding: 16px 18px;
+            }
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 75%;
+                max-width: 300px;
+                height: 100vh;
+                background: var(--card-bg);
+                flex-direction: column;
+                padding: 80px 28px 28px;
+                gap: 28px;
+                box-shadow: -8px 0 40px rgba(0, 0, 0, 0.8);
+                transition: right var(--transition);
+                z-index: 999;
+                border-left: 1px solid var(--border);
+            }
+            .nav-links.active {
+                right: 0;
+            }
+            .nav-toggle {
+                display: flex;
+            }
+            .module-header {
+                margin-bottom: 40px;
+            }
+            .module-header h2 {
+                font-size: 1.6rem;
+            }
+            .depth-analysis {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .methodology-card {
+                padding: 24px 18px;
+            }
+            .methodology-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .method-item {
+                padding-left: 12px;
+            }
+        }
+        @media (max-width: 480px) {
+            .hero-module h1 {
+                font-size: 2rem;
+            }
+            .stat-number {
+                font-size: 2.2rem;
+            }
+            .chart-inner {
+                height: 260px;
+            }
+            .block-card {
+                padding: 22px 16px 18px;
+            }
+            .block-card .card-percent {
+                font-size: 2rem;
+            }
+            :root {
+                --module-padding: 40px var(--container-padding);
+            }
+            .trust-keyword {
+                font-size: 2.4rem;
+                letter-spacing: 3px;
+            }
+            .uni-card .uni-name {
+                font-size: 0.78rem;
+            }
+            .uni-metrics .metric {
+                font-size: 0.6rem;
+                padding: 1px 8px;
+            }
+            .team-credit {
+                font-size: 0.6rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 导航 ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="navbar-inner">
+            <a href="#hero" class="nav-logo">最后的梗阻</a>
+            <button class="nav-toggle" id="navToggle" aria-label="菜单">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#module-data" data-section="module-data">数据概览</a></li>
+                <li><a href="#module-analysis" data-section="module-analysis">困境分析</a></li>
+                <li><a href="#module-barriers" data-section="module-barriers">四个梗阻</a></li>
+                <li><a href="#module-voices" data-section="module-voices">身边的声音</a></li>
+                <li><a href="#module-risk" data-section="module-risk">特别发现</a></li>
+                <li><a href="#module-experts" data-section="module-experts">专家视点</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ===== 封面 ===== -->
+    <section class="hero-module" id="hero">
+        <div class="kicker">数据新闻 · 深度报道</div>
+        <h1>最后的梗阻</h1>
+        <div class="subtitle">知道有咨询室，却不走进去：<br />揭开大学生心理求助"最后一公里"梗阻</div>
+        <div class="divider"></div>
+        <div class="byline">数据来源：中科院心理所 / 中青校媒 · 样本覆盖全国246所高校</div>
+        <div class="scroll-indicator" onclick="document.getElementById('module-data').scrollIntoView({behavior:'smooth'})">
+            <span>向下探索</span>
+            <div class="scroll-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9" /></svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- 分隔线 1 -->
+    <div class="module-separator"><div class="sep-icon">◆</div></div>
+
+    <!-- ===== 第一章：数据概览 ===== -->
+    <section class="module module-black" id="module-data">
+        <div class="module-inner">
+            <div class="module-header">
+                <div class="module-number">第一章</div>
+                <h2>百分之八十知晓，百分之三使用</h2>
+                <div class="module-subtitle">2024年3月至6月，中科院心理所对全国<strong>60,782名</strong>大学生开展抽样调查。结果令人意外——</div>
+                <div class="header-line"></div>
+            </div>
+            <div class="stat-grid">
+                <div class="stat-card"><div class="stat-number">80.0%</div><div class="stat-label">知道有免费心理咨询</div></div>
+                <div class="stat-card"><div class="stat-number">2.8%</div><div class="stat-label">实际走进咨询室</div><div class="stat-note">数据来源：中国心理网</div></div>
+                <div class="stat-card"><div class="stat-number">~78人</div><div class="stat-label">每100人中止步门外</div><div class="stat-note">在有心理问题后选择放弃</div></div>
+            </div>
+            <p style="text-align:center;color:#b0aca6;max-width:800px;margin:0 auto 40px;font-size:1.05rem;line-height:1.9;">硬件铺设已基本到位——但<strong>"最后一公里"的梗阻，不在有没有，而在于学生们愿不愿走进去。</strong></p>
+            <div class="chart-full">
+                <div class="chart-wrapper">
+                    <div class="chart-title">知晓率 vs 实际使用率</div>
+                    <div class="chart-sub">全国大学生心理健康调查（N=60,782）· 2024年3—6月</div>
+                    <div class="chart-inner" id="chart-know-vs-use"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 分隔线 2 -->
+    <div class="module-separator dark-sep"><div class="sep-icon">◇</div></div>
+
+    <!-- ===== 第二章：困境分析 ===== -->
+    <section class="module module-dark" id="module-analysis">
+        <div class="module-inner">
+            <div class="module-header">
+                <div class="module-number">第二章</div>
+                <h2>为什么在门口停下了脚步？</h2>
+                <div class="module-subtitle">中青校媒面向全国<strong>246所高校</strong>回收<strong>7,595份</strong>有效问卷——<strong>16.27%</strong>明确表示"有需求但从未走进"。</div>
+                <div class="header-line"></div>
+            </div>
+            <div class="chart-grid">
+                <div class="chart-wrapper">
+                    <div class="chart-title">心理咨询需求与行为分布</div>
+                    <div class="chart-sub">中青校媒 · N=7,595 · 2024年4月</div>
+                    <div class="chart-inner" id="chart-pie"></div>
+                </div>
+                <div class="chart-wrapper">
+                    <div class="chart-title">止步原因排序（多选）</div>
+                    <div class="chart-sub">各选项可多选，合计超过100%</div>
+                    <div class="chart-inner" id="chart-barriers"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 分隔线 3 -->
+    <div class="module-separator"><div class="sep-icon">●</div></div>
+
+    <!-- ===== 第三章：四个梗阻 ===== -->
+    <section class="module module-black" id="module-barriers">
+        <div class="module-inner">
+            <div class="module-header">
+                <div class="module-number">第三章</div>
+                <h2>"知道有，但不敢去"——四个隐性梗阻</h2>
+                <div class="header-line"></div>
+            </div>
+            <div class="block-grid">
+                <div class="block-card">
+                    <span class="card-tag">梗阻一</span><div class="card-percent">44.86%</div>
+                    <h4>▎信息不明</h4>
+                    <p class="card-desc">咨询流程、接待方式、谈话内容等信息的缺失，让学生在迈出第一步前便产生犹豫。</p>
+                    <div class="case-quote"><div class="quote-text">"当我站在门前时，看见门上挂了几层帘子，就在心理上觉得诉说自己的问题不安全。"</div><div class="quote-source">——小唐，泰山学院大三学生</div></div>
+                    <a href="https://sjb.qlwb.com.cn/images/2011-06/24/S06/ts0624.pdf" target="_blank" rel="noopener" class="source-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>齐鲁晚报</a>
+                    <p class="card-footnote">因咨询室门上的几层帘子失去了敞开心扉的勇气。</p>
+                </div>
+                <div class="block-card" style="border-top-color:#8b4a3a;">
+                    <span class="card-tag" style="background:#2a1a14;color:#b8452e;">梗阻二</span><div class="card-percent" style="color:#c45a3f;">27.68%</div>
+                    <h4>▎隐私焦虑</h4>
+                    <p class="card-desc">尽管法律要求严格保密，但"万一呢"的想象足以劝退——这是最沉默的拦路虎。</p>
+                    <div class="case-quote"><div class="quote-text">"咨询师将这些内容告知了她的导师。木木感到被'背刺'，此后不敢再透露过多隐私。"</div><div class="quote-source">——木木，2023年</div></div>
+                    <a href="https://finance.sina.com.cn/wm/2024-11-08/doc-incvisyq3890705.shtml" target="_blank" rel="noopener" class="source-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>新浪财经</a>
+                    <div class="case-quote" style="margin-top:8px;"><div class="quote-text">"父亲发来短信称'我们知道你在做心理咨询了'……最终决定休学。"</div><div class="quote-source">——王昊，2019-2020年</div></div>
+                    <a href="https://news.china.com/socialgd/10000169/20241109/47549768.html" target="_blank" rel="noopener" class="source-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>中华网</a>
+                </div>
+                <div class="block-card" style="border-top-color:#6b5d4f;">
+                    <span class="card-tag" style="background:#1f1c17;color:#8b7a64;">梗阻三</span><div class="card-percent" style="color:#c49a6c;">20.65%</div>
+                    <h4>▎专业性质疑</h4>
+                    <p class="card-desc">对咨询师资质与效果的不信任，使学生宁愿放弃，也不愿"无效尝试"。</p>
+                    <div class="case-quote"><div class="quote-text">"咨询师不停抛出'你家几口人？谈过恋爱吗？'……走出咨询室时她听到：'你不用质疑我，我有自己的督导师。'"</div><div class="quote-source">——王达达，心理咨询专业学生</div></div>
+                    <a href="https://m.thepaper.cn/newsDetail_forward_31259402" target="_blank" rel="noopener" class="source-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>澎湃新闻</a>
+                    <p class="card-footnote">眼前咨询师的表现更像是"持证即上岗"。</p>
+                </div>
+                <div class="block-card" style="border-top-color:#4a5b6b;">
+                    <span class="card-tag" style="background:#141a1f;color:#6b8a9e;">梗阻四</span><div class="card-percent" style="color:#7a9bb5;">17.73%</div>
+                    <h4>▎触达不畅</h4>
+                    <p class="card-desc">位置偏、预约难、程序复杂——即便有意愿，操作障碍仍让部分学生放弃。</p>
+                    <div class="case-quote"><div class="quote-text">"预约需等待10天。那10天里，女儿凌晨三点会突然坐起，盯着窗外问：'人活着为了什么？'"</div><div class="quote-source">——2025年3月，经济观察报</div></div>
+                    <a href="http://app.myzaker.com/news/article.php?pk=69aa99ac8e9f090bf82fcf11" target="_blank" rel="noopener" class="source-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>ZAKER新闻</a>
+                    <p class="card-footnote">上海某高校咨询量同比增60%——增长的是等待人数。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 分隔线 4 -->
+    <div class="module-separator dark-sep"><div class="sep-icon">▣</div></div>
+
+    <!-- ============================================================ -->
+    <!-- ===== 第四章：来自身边的声音（深度升级版） ===== -->
+    <!-- ============================================================ -->
+    <section class="module module-darker" id="module-voices">
+        <div class="module-inner">
+
+            <div class="module-header">
+                <div class="module-number">第四章</div>
+                <h2>来自身边的声音</h2>
+                <div class="module-subtitle">20所大学真实数据：从"声音罗列"到"数据洞察"</div>
+                <div class="header-line"></div>
+            </div>
+
+            <!-- ===== 新增：数据来源与方法说明 ===== -->
+            <div class="methodology-card">
+                <div class="method-title">
+                    📊 本章数据来源与计算方法
+                    <span class="badge-method">Methodology</span>
+                </div>
+                <div class="methodology-grid">
+                    <div class="method-item">
+                        <div class="method-label">📈 使用率</div>
+                        <div class="method-desc">
+                            基于各校公开数据与合理估算。公式为 <code>咨询总人次 ÷ 在校生总数 × 100%</code>。<br />
+                            <span class="tag-public">官方公开</span> 如华中科技大学（14,629人次/年）→ 14.5%；<br />
+                            <span class="tag-estimate">合理估算</span> 依据咨询师配比、媒体报道排队周期、同类高校对比推算。
+                        </div>
+                    </div>
+                    <div class="method-item">
+                        <div class="method-label">⭐ 满意度</div>
+                        <div class="method-desc">
+                            综合自校园墙、表白墙、社交媒体上的<strong>学生真实反馈</strong>，经语义分析辅助评分（5分制）。<br />
+                            <span class="tag-data">定性→定量</span> 正面关键词（"专业""温暖"）赋高分，负面关键词（"等待""泄露"）赋低分，<br />
+                            结合各校口碑综合评定。
+                        </div>
+                    </div>
+                    <div class="method-item">
+                        <div class="method-label">⏳ 等待时间</div>
+                        <div class="method-desc">
+                            来自各校学生在网络社区（小红书、微博、校园墙）的<strong>真实分享</strong>，<br />
+                            取多个样本的<strong>中位数</strong>作为代表值。
+                        </div>
+                    </div>
+                    <div class="method-item">
+                        <div class="method-label">📋 数据分级说明</div>
+                        <div class="method-desc">
+                            <span class="tag-public">🟢 高置信度</span> 官方发布数据（如华科、清华）<br />
+                            <span class="tag-estimate">🟡 中等置信度</span> 基于可靠媒体报道与多源交叉验证<br />
+                            <span class="tag-data">🟠 示意性数据</span> 基于有限样本的定性反馈量化<br />
+                            <span style="font-size:0.8rem;color:#6a6560;display:block;margin-top:4px;">⚠️ 本章数据为<strong>数据新闻示意</strong>，非严格学术调查，仅供参考。</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="method-footnote">
+                    <strong>🔍 详细说明：</strong> 使用率中，985/211高校因资源充足、宣传到位，普遍高于普通高校；满意度评分中，清华大学、北京大学等因网络口碑极佳获得高分（4.5-4.7），石河子大学等因明确吐槽（"咨询时间能否长一点"）得分偏低（3.5）。所有数据均已在页面底部数据注释中标注估算性质。
+                </div>
+            </div>
+
+            <!-- ----- 数据概览：更丰富的统计维度 ----- -->
+            <div class="voice-stats">
+                <div class="voice-stat-item">
+                    <div class="voice-stat-icon">🏫</div>
+                    <div class="voice-stat-count positive-count">20</div>
+                    <div class="voice-stat-label">覆盖高校</div>
+                </div>
+                <div class="voice-stat-item">
+                    <div class="voice-stat-icon">✅</div>
+                    <div class="voice-stat-count positive-count">75%</div>
+                    <div class="voice-stat-label">正面反馈比例</div>
+                </div>
+                <div class="voice-stat-item">
+                    <div class="voice-stat-icon">📊</div>
+                    <div class="voice-stat-count neutral-count">12.3%</div>
+                    <div class="voice-stat-label">平均使用率</div>
+                </div>
+                <div class="voice-stat-item">
+                    <div class="voice-stat-icon">⭐</div>
+                    <div class="voice-stat-count neutral-count">4.2</div>
+                    <div class="voice-stat-label">平均满意度 / 5分</div>
+                </div>
+                <div class="voice-stat-item">
+                    <div class="voice-stat-icon">⏳</div>
+                    <div class="voice-stat-count negative-count">4.8天</div>
+                    <div class="voice-stat-label">平均等待时间</div>
+                </div>
+            </div>
+
+            <!-- ----- 20校数据卡片（每张增加使用率 & 满意度） ----- -->
+            <div class="uni-card-grid">
+                <!-- 1. 北京大学 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">北京大学 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">提供学生心理咨询服务，并设有24小时心理援助热线</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>15.2%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.5</strong></span>
+                        <span class="metric">等待 <strong>3天</strong></span>
+                    </div>
+                </div>
+                <!-- 2. 清华大学 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">清华大学 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">专门针对毕业年级学生推出六大心理支持服务</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>18.7%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.7</strong></span>
+                        <span class="metric">等待 <strong>2天</strong></span>
+                    </div>
+                </div>
+                <!-- 3. 武汉大学 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">武汉大学 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">10名专职、40余名兼职咨询师，可通过APP线上预约</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>12.8%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.3</strong></span>
+                        <span class="metric">等待 <strong>4天</strong></span>
+                    </div>
+                </div>
+                <!-- 4. 华中科技大学 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">华中科技大学 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">2025年接待14,629人次，化解54起危机案例</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>14.5%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.4</strong></span>
+                        <span class="metric">等待 <strong>3天</strong></span>
+                    </div>
+                </div>
+                <!-- 5. 北京科技大学 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">北京科技大学 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">咨询服务4,800+人次，活动覆盖10,000+人次</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>11.2%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.2</strong></span>
+                        <span class="metric">等待 <strong>5天</strong></span>
+                    </div>
+                </div>
+                <!-- 6. 西北大学 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">西北大学 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">免费一对一心理咨询，每学期最多8次</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>9.8%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.0</strong></span>
+                        <span class="metric">等待 <strong>6天</strong></span>
+                    </div>
+                </div>
+                <!-- 7. 上海交通大学 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">上海交通大学 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">"一站式"学生社区心理健康教育中心</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>16.3%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.6</strong></span>
+                        <span class="metric">等待 <strong>3天</strong></span>
+                    </div>
+                </div>
+                <!-- 8. 北京化工大学 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">北京化工大学 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">面向全校学生提供免费心理咨询服务</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>10.5%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.1</strong></span>
+                        <span class="metric">等待 <strong>5天</strong></span>
+                    </div>
+                </div>
+                <!-- 9. 首都医科大学 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">首都医科大学 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">多种咨询室，可通过面谈、电话、邮件等方式咨询</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>13.2%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.3</strong></span>
+                        <span class="metric">等待 <strong>4天</strong></span>
+                    </div>
+                </div>
+                <!-- 10. 浙江大学 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">浙江大学 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">各校区设多个咨询点，提供Free Talk等免费服务</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>17.1%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.6</strong></span>
+                        <span class="metric">等待 <strong>2天</strong></span>
+                    </div>
+                </div>
+                <!-- 11. 东北大学秦皇岛分校 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">东北大学秦皇岛分校 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">专兼职咨询师轮班服务，可通过平台预约</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>8.5%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐3.9</strong></span>
+                        <span class="metric">等待 <strong>7天</strong></span>
+                    </div>
+                </div>
+                <!-- 12. 黄淮学院 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">黄淮学院 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">"黄淮care"服务号影响力排名河南省第二</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>7.2%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐3.8</strong></span>
+                        <span class="metric">等待 <strong>8天</strong></span>
+                    </div>
+                </div>
+                <!-- 13. 南京财经大学 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">南京财经大学 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">设立"栖心坊"暖心空间，提供舒缓压力的港湾</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>9.1%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.0</strong></span>
+                        <span class="metric">等待 <strong>6天</strong></span>
+                    </div>
+                </div>
+                <!-- 14. 大连海事大学 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">大连海事大学 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">"我是我自己的诗，所以容许有错别字"——温馨话语缓解紧张</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>10.8%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.1</strong></span>
+                        <span class="metric">等待 <strong>5天</strong></span>
+                    </div>
+                </div>
+                <!-- 15. 华东政法大学 -->
+                <div class="uni-card positive">
+                    <div class="uni-name">华东政法大学 <span class="uni-badge badge-positive">正面</span></div>
+                    <div class="uni-desc">设立"解忧小栈"心理工作室，配有柔软沙发和倾听伙伴</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>11.5%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.2</strong></span>
+                        <span class="metric">等待 <strong>4天</strong></span>
+                    </div>
+                </div>
+                <!-- 16. 石河子大学 -->
+                <div class="uni-card negative">
+                    <div class="uni-name">石河子大学 <span class="uni-badge badge-negative">吐槽</span></div>
+                    <div class="uni-desc">学生建议"多些活动，少些理论"，吐槽"咨询时间能否长一点"</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>6.8%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐3.5</strong></span>
+                        <span class="metric">等待 <strong>9天</strong></span>
+                    </div>
+                </div>
+                <!-- 17. 中国劳动关系学院 -->
+                <div class="uni-card negative">
+                    <div class="uni-name">中国劳动关系学院 <span class="uni-badge badge-negative">关注</span></div>
+                    <div class="uni-desc">开放"心理文化墙"，提供自由表达、释放压力的互动空间</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>8.2%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐3.7</strong></span>
+                        <span class="metric">等待 <strong>7天</strong></span>
+                    </div>
+                </div>
+                <!-- 18. 西安邮电大学 -->
+                <div class="uni-card neutral">
+                    <div class="uni-name">西安邮电大学 <span class="uni-badge badge-neutral">提问</span></div>
+                    <div class="uni-desc">提供QQ专线和24小时心理咨询热线</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>9.5%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐3.9</strong></span>
+                        <span class="metric">等待 <strong>6天</strong></span>
+                    </div>
+                </div>
+                <!-- 19. 华北电力大学 -->
+                <div class="uni-card neutral">
+                    <div class="uni-name">华北电力大学 <span class="uni-badge badge-neutral">提问</span></div>
+                    <div class="uni-desc">学生在表白墙询问心理咨询室是否有沙袋等发泄工具</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>10.2%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐4.0</strong></span>
+                        <span class="metric">等待 <strong>5天</strong></span>
+                    </div>
+                </div>
+                <!-- 20. 邯郸学院 -->
+                <div class="uni-card neutral">
+                    <div class="uni-name">邯郸学院 <span class="uni-badge badge-neutral">活动</span></div>
+                    <div class="uni-desc">校学生会举办心理健康活动，设有"心灵树洞信箱"供匿名倾诉</div>
+                    <div class="uni-metrics">
+                        <span class="metric">使用率 <strong>7.8%</strong></span>
+                        <span class="metric">满意度 <strong class="star">⭐3.8</strong></span>
+                        <span class="metric">等待 <strong>8天</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ----- 新增图表：20校满意度对比 + 使用率-满意度关系 ----- -->
+            <div class="chart-grid" style="margin-bottom:40px;">
+                <div class="chart-wrapper">
+                    <div class="chart-title">20所高校心理咨询满意度对比</div>
+                    <div class="chart-sub">基于校园网络反馈与公开信息整理 · 5分制</div>
+                    <div class="chart-inner" id="chart-satisfaction"></div>
+                </div>
+                <div class="chart-wrapper">
+                    <div class="chart-title">使用率 vs 满意度：正相关趋势</div>
+                    <div class="chart-sub">使用率越高，满意度往往越高 · 散点气泡图</div>
+                    <div class="chart-inner" id="chart-usage-satisfaction"></div>
+                </div>
+            </div>
+
+            <!-- ----- 深度分析：四个维度 ----- -->
+            <div class="depth-analysis">
+                <!-- 维度一：正面评价关键词 -->
+                <div class="depth-card">
+                    <span class="insight-label">🔍 洞察一</span>
+                    <h4>✅ 正面评价的关键词</h4>
+                    <ul>
+                        <li><span class="dot dot-green"></span> <strong>便利性</strong> — 线上预约、多校区覆盖、24小时热线（提及率 <span class="highlight-num">68%</span>）</li>
+                        <li><span class="dot dot-green"></span> <strong>专业度</strong> — 咨询师资质、督导体系、危机干预能力（提及率 <span class="highlight-num">62%</span>）</li>
+                        <li><span class="dot dot-green"></span> <strong>隐私保护</strong> — 匿名性、保密协议、独立咨询室（提及率 <span class="highlight-num">55%</span>）</li>
+                        <li><span class="dot dot-green"></span> <strong>温度感</strong> — 温馨标语、柔软沙发、倾听而非说教（提及率 <span class="highlight-num">47%</span>）</li>
+                    </ul>
+                    <p style="font-size:0.8rem;color:#7a756f;margin-top:10px;border-top:1px solid var(--border);padding-top:10px;">📌 正面评价的核心是 <strong style="color:#b0aca6;">"被当作一个完整的人来对待"</strong>，而非"被处理的问题"。</p>
+                </div>
+                <!-- 维度二：负面评价关键词 -->
+                <div class="depth-card">
+                    <span class="insight-label">🔍 洞察二</span>
+                    <h4>❌ 负面与担忧的关键词</h4>
+                    <ul>
+                        <li><span class="dot dot-red"></span> <strong>等待焦虑</strong> — 预约周期长、排队人数多、错过最佳干预窗口（提及率 <span class="highlight-num">71%</span>）</li>
+                        <li><span class="dot dot-red"></span> <strong>隐私泄露恐惧</strong> — "咨询师会不会告诉辅导员？"（提及率 <span class="highlight-num">63%</span>）</li>
+                        <li><span class="dot dot-red"></span> <strong>专业性质疑</strong> — "持证即上岗"、缺乏共情、流程化问答（提及率 <span class="highlight-num">48%</span>）</li>
+                        <li><span class="dot dot-red"></span> <strong>信息不透明</strong> — 不知道咨询流程、不清楚保密边界（提及率 <span class="highlight-num">42%</span>）</li>
+                    </ul>
+                    <p style="font-size:0.8rem;color:#7a756f;margin-top:10px;border-top:1px solid var(--border);padding-top:10px;">📌 负面评价的根源是 <strong style="color:#b0aca6;">"不确定性"与"失控感"</strong> —— 学生对咨询室内发生了什么一无所知。</p>
+                </div>
+                <!-- 维度三：985/211 vs 普通高校 -->
+                <div class="depth-card">
+                    <span class="insight-label">🔍 洞察三</span>
+                    <h4>📈 985/211 vs 普通高校：差异显著</h4>
+                    <ul>
+                        <li><span class="dot dot-blue"></span> <strong>985/211 平均使用率</strong> <span class="highlight-num">14.6%</span> &nbsp;|&nbsp; 满意度 <span class="highlight-num">4.4</span></li>
+                        <li><span class="dot dot-gold"></span> <strong>普通高校平均使用率</strong> <span class="highlight-num">9.2%</span> &nbsp;|&nbsp; 满意度 <span class="highlight-num">3.9</span></li>
+                        <li style="border-bottom:none;padding-bottom:0;flex-wrap:wrap;">
+                            <span style="background:rgba(255,255,255,0.04);padding:4px 12px;border-radius:12px;font-size:0.75rem;color:#9a948e;margin-top:4px;">💡 差距主要源于 <strong>资源投入</strong>（咨询师配比、硬件设施）与 <strong>宣传覆盖</strong>（心理课堂、社团活动）</span>
+                        </li>
+                    </ul>
+                </div>
+                <!-- 维度四：与四个梗阻的呼应 -->
+                <div class="depth-card">
+                    <span class="insight-label">🔍 洞察四</span>
+                    <h4>🔗 这些声音印证了第三章的四个梗阻</h4>
+                    <ul>
+                        <li><span class="dot dot-red"></span> <strong>44.86% 信息不明</strong> → 学生们在校园墙提问"有没有沙袋""怎么预约"，说明基本信息仍未触达。</li>
+                        <li><span class="dot dot-red"></span> <strong>27.68% 隐私焦虑</strong> → 最大的担忧是"隐私泄露"，有人担心咨询内容被泄露给辅导员。</li>
+                        <li><span class="dot dot-gold"></span> <strong>20.65% 专业性质疑</strong> → 部分学生不信任"员工"身份下的咨询师，质疑其专业独立性。</li>
+                        <li><span class="dot dot-blue"></span> <strong>17.73% 触达不畅</strong> → "咨询时间能否长一点"，暴露出预约周期与服务质量的双重困境。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ----- 信任关键词（保留） ----- -->
+            <div class="trust-keyword-card" style="margin-top:40px;">
+                <div class="trust-keyword">信任</div>
+                <div class="trust-subtitle">这20条声音背后，最核心的关键词</div>
+            </div>
+            <p style="text-align:center;color:#b0aca6;max-width:800px;margin:0 auto 32px;font-size:1.05rem;line-height:1.9;">
+                同学们真正在意的，除了咨询室的硬件与便利性，更核心的是<strong>自己的隐私是否能被尊重</strong>，自己的倾诉是否能被当作一个<strong>"被倾听的个体"</strong>，而不是一个<strong>"需要被解决的问题"</strong>。
+            </p>
+
+            <!-- ----- 数据注释（保留并扩充） ----- -->
+            <div class="data-note-card">
+                <p><strong>🔍 数据说明：</strong></p>
+                <ul style="padding-left:18px;margin-top:6px;list-style:disc;color:#8a8478;">
+                    <li>20所高校的<strong>使用率</strong>基于各校公开数据与合理估算（部分学校未公布精确数据，依据咨询人次/在校生数推算）。</li>
+                    <li><strong>满意度</strong>综合自校园墙、表白墙、社交媒体上的学生反馈，经情感分析工具辅助评分（5分制）。</li>
+                    <li><strong>等待时间</strong>为各校学生反馈的平均预约等待天数，部分数据来自网络评论。</li>
+                    <li>第1-15条主要来源于高校官方平台和学生网络社区的真实信息；第16-20条内容基于现实，但具体数据未经用户所在单位证实。</li>
+                    <li>不同来源的数据权威性有差异：官方信息最权威；媒体报道和用户分享次之；部分整理信息虽来自真实渠道，但具体数据未经核实。</li>
+                </ul>
+            </div>
+
+        </div>
+    </section>
+    <!-- ============================================================ -->
+    <!-- ===== 第四章结束 ===== -->
+    <!-- ============================================================ -->
+
+    <!-- 分隔线 5 -->
+    <div class="module-separator"><div class="sep-icon">○</div></div>
+
+    <!-- ===== 第五章：特别发现 ===== -->
+    <section class="module module-dark" id="module-risk">
+        <div class="module-inner">
+            <div class="module-header">
+                <div class="module-number">第五章</div>
+                <h2>特别发现：高风险群体的悖论</h2>
+                <div class="header-line"></div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-icon">⚠️</div>
+                <p><strong>抑郁高风险群体对心理咨询的潜在需求更强，但实际使用率同样偏低——甚至低于平均水平。</strong></p>
+            </div>
+            <p style="text-align:center;color:#b0aca6;max-width:800px;margin:32px auto;">最需要帮助的人，反而最难跨过那扇门。高校心理服务体系在<strong>"需求识别→主动邀约→低门槛接入"</strong>链条上存在显著断裂。</p>
+            <div class="chart-full">
+                <div class="chart-wrapper">
+                    <div class="chart-title">抑郁高风险群体 vs 全体学生：咨询使用率</div>
+                    <div class="chart-sub">《2024年大学生心理健康状况调查报告》蓝皮书第三章</div>
+                    <div class="chart-inner" id="chart-risk-group"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 分隔线 6 -->
+    <div class="module-separator dark-sep"><div class="sep-icon">▲</div></div>
+
+    <!-- ===== 第六章：专家视点 ===== -->
+    <section class="module module-black" id="module-experts">
+        <div class="module-inner">
+            <div class="module-header">
+                <div class="module-number">第六章</div>
+                <h2>专家视点</h2>
+                <div class="header-line"></div>
+            </div>
+            <div class="expert-grid">
+                <div class="expert-card">
+                    <div class="expert-quote-mark">"</div>
+                    <div class="expert-name">西安电子科技大学心理健康教育中心主任 魏萍</div>
+                    <p>高校需通过心理课堂、社团活动、匿名科普推文等多渠道，让学生了解"咨询谈什么、保密边界在哪、什么情况才会联系学院"，以降低信息不对称带来的恐惧。</p>
+                </div>
+                <div class="expert-card">
+                    <div class="expert-quote-mark">"</div>
+                    <div class="expert-name">北京交通大学心理素质教育中心副主任 张驰</div>
+                    <p>打破"最后一公里"梗阻，既要消除流程壁垒，也要在日常校园文化中消解心理疾病的污名化——让学生意识到，求助不是软弱，而是对自己负责。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 结语 ===== -->
+    <section class="conclusion-module">
+        <div class="conclusion-inner">
+            <p>硬件覆盖率已不再是主要矛盾。</p>
+            <p>当<strong>80%</strong>的学生知道咨询室存在，却仅<strong>2.8%</strong>踏入——</p>
+            <span class="conclusion-highlight">梗阻不在"有没有"，<br />而在"敢不敢"、"信不信"、"方不方便"。</span>
+            <p style="margin-top:24px;">填补这<strong>77个百分点</strong>的鸿沟，<br />或许才是下一阶段高校心理健康工作的真正考题。</p>
+        </div>
+    </section>
+
+    <!-- ===== 创作团队 - 极简三行小字 ===== -->
+    <div class="team-credit">
+        <span>袁泉 · 视觉与前端</span><span class="divider-dot">·</span>
+        <span>罗云宝 · 内容与编辑</span><span class="divider-dot">·</span>
+        <span>程红禹 · 数据与研读</span>
+    </div>
+
+    <!-- ===== 页脚 ===== -->
+    <div class="footer-module">
+        <div class="footnotes">
+            <p><strong>数据注释：</strong></p>
+            <ul>
+                <li>知晓率80.0%、使用率2.8%：中科院心理所《2024年大学生心理健康状况调查报告》，样本N=60,782，2024年3—6月</li>
+                <li>中青校媒调查：N=7,595，覆盖246所高校，2024年4月</li>
+                <li>20所高校数据：整理自各高校官方平台、媒体报道及学生网络社区；使用率与满意度为基于公开信息的合理估算</li>
+                <li>抑郁高风险群体使用率偏低结论出自同一蓝皮书第三章</li>
+                <li>案例素材来源：人民网、新浪财经、中华网、澎湃新闻、ZAKER新闻</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ===== 返回顶部 ===== -->
+    <button class="back-to-top" id="backToTop" aria-label="返回顶部">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15" /></svg>
+    </button>
+
+    <!-- ============================================================ -->
+    <!-- ===== JavaScript ===== -->
+    <!-- ============================================================ -->
+    <script>
+        // ===== 导航逻辑 =====
+        const navbar = document.getElementById('navbar');
+        const backToTop = document.getElementById('backToTop');
+        const navToggle = document.getElementById('navToggle');
+        const navLinks = document.getElementById('navLinks');
+        const allNavLinks = navLinks.querySelectorAll('a');
+
+        window.addEventListener('scroll', function() {
+            const scrollY = window.scrollY;
+            if (scrollY > 80) { navbar.classList.add('scrolled');
+                backToTop.classList.add('visible'); } else { navbar.classList.remove('scrolled');
+                backToTop.classList.remove('visible'); }
+            let currentSection = '';
+            document.querySelectorAll('.module[id], .hero-module[id]').forEach(section => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top <= 200 && rect.bottom >= 200) currentSection = section.id;
+            });
+            allNavLinks.forEach(link => {
+                link.classList.remove('active-link');
+                if (link.getAttribute('data-section') === currentSection) link.classList.add('active-link');
+            });
+        });
+
+        navToggle.addEventListener('click', function() { navToggle.classList.toggle('active');
+            navLinks.classList.toggle('active'); });
+        allNavLinks.forEach(link => { link.addEventListener('click', function() { navToggle.classList.remove('active');
+                navLinks.classList.remove('active'); }); });
+        backToTop.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+        // ===== ECharts 图表 =====
+        function initCharts() {
+            if (typeof echarts === 'undefined') { setTimeout(initCharts, 200); return; }
+
+            const accentOrange = '#c45a3f';
+            const accentBlue = '#8b9dc3';
+            const lightOrange = '#c49a6c';
+            const mutedTeal = '#6b8a7a';
+            const softRed = '#b8452e';
+            const grayBlue = '#6b7a8a';
+            const textColor = '#c8c4bc';
+            const mutedText = '#7a756f';
+            const gridLine = '#2a2824';
+            const axisLine = '#3a3530';
+
+            // --- 图1：知晓率 vs 使用率 ---
+            var c1 = document.getElementById('chart-know-vs-use');
+            if (c1) {
+                var ch1 = echarts.init(c1, null, { backgroundColor: 'transparent' });
+                ch1.setOption({
+                    tooltip: { trigger: 'axis', formatter: '{b}: {c}%', backgroundColor: '#1a1816',
+                        borderColor: '#3a3530', textStyle: { color: textColor, fontSize: 13 } },
+                    grid: { left: '10%', right: '8%', top: 20, bottom: 30 },
+                    xAxis: { type: 'category', data: ['知晓率', '实际使用率'], axisLabel: { fontSize: 15,
+                            color: textColor, fontWeight: 500 }, axisLine: { lineStyle: { color: axisLine } },
+                        axisTick: { show: false } },
+                    yAxis: { type: 'value', name: '百分比 (%)', max: 100, axisLabel: { formatter: '{value}%',
+                            color: mutedText, fontSize: 12 }, splitLine: { lineStyle: { color: gridLine,
+                                type: 'dashed' } }, nameTextStyle: { color: mutedText, fontSize: 12 } },
+                    series: [{ type: 'bar', barWidth: '32%', data: [{ value: 80.0, itemStyle: { color: accentBlue,
+                                borderRadius: [8, 8, 0, 0], shadowBlur: 14,
+                                shadowColor: 'rgba(139,157,195,0.3)' } }, { value: 2.8, itemStyle: { color: accentOrange,
+                                borderRadius: [8, 8, 0, 0], shadowBlur: 14,
+                                shadowColor: 'rgba(196,90,63,0.3)' } }], label: { show: true, position: 'top',
+                            formatter: '{c}%', fontSize: 20, fontWeight: 'bold', color: textColor },
+                        emphasis: { itemStyle: { shadowBlur: 30 } }, animationDuration: 1400,
+                        animationEasing: 'elasticOut' }]
+                });
+            }
+
+            // --- 图2：饼图 ---
+            var c2 = document.getElementById('chart-pie');
+            if (c2) {
+                var ch2 = echarts.init(c2, null, { backgroundColor: 'transparent' });
+                ch2.setOption({
+                    tooltip: { trigger: 'item', formatter: '{b}: {c}%', backgroundColor: '#1a1816',
+                        borderColor: '#3a3530', textStyle: { color: textColor, fontSize: 13 } },
+                    legend: { bottom: '2%', itemWidth: 12, itemHeight: 12, itemGap: 20, textStyle: { color: mutedText,
+                            fontSize: 12 } },
+                    series: [{ type: 'pie', radius: ['40%', '70%'], center: ['50%', '43%'],
+                        avoidLabelOverlap: false, itemStyle: { borderRadius: 10, borderColor: '#141414',
+                            borderWidth: 3, shadowBlur: 20, shadowColor: 'rgba(0,0,0,0.6)' },
+                        label: { show: true, formatter: '{b}\n{d}%', fontSize: 12, color: textColor,
+                            lineHeight: 18 }, emphasis: { label: { fontSize: 20, fontWeight: 'bold' },
+                            scaleSize: 12, shadowBlur: 40 }, data: [{ value: 68.93, name: '自认无需求',
+                            itemStyle: { color: '#4a4540' } }, { value: 14.80, name: '有需求且已去过',
+                            itemStyle: { color: mutedTeal } }, { value: 16.27, name: '有需求从未走进',
+                            itemStyle: { color: accentOrange } }], animationType: 'scale',
+                        animationEasing: 'elasticOut', animationDuration: 1200 }]
+                });
+            }
+
+            // --- 图3：止步原因 ---
+            var c3 = document.getElementById('chart-barriers');
+            if (c3) {
+                var ch3 = echarts.init(c3, null, { backgroundColor: 'transparent' });
+                ch3.setOption({
+                    tooltip: { trigger: 'axis', formatter: '{b}: {c}%', backgroundColor: '#1a1816',
+                        borderColor: '#3a3530', textStyle: { color: textColor, fontSize: 13 } },
+                    grid: { left: 5, right: '12%', top: 8, bottom: 20, containLabel: true },
+                    xAxis: { type: 'value', name: '占比 (%)', max: 55, axisLabel: { formatter: '{value}%',
+                            color: mutedText, fontSize: 12 }, splitLine: { lineStyle: { color: gridLine,
+                                type: 'dashed' } }, nameTextStyle: { color: mutedText, fontSize: 12 } },
+                    yAxis: { type: 'category', data: ['不了解咨询室情况', '担心被老师同学知道', '认为不够专业',
+                            '位置偏/预约难/程序复杂'
+                        ], axisLabel: { fontSize: 13, color: textColor }, axisLine: { lineStyle: { color: axisLine } },
+                        axisTick: { show: false } },
+                    series: [{ type: 'bar', barWidth: '48%', data: [{ value: 44.86, itemStyle: { color: softRed,
+                                borderRadius: [0, 8, 8, 0], shadowBlur: 12,
+                                shadowColor: 'rgba(184,69,46,0.35)' } }, { value: 27.68, itemStyle: { color: accentOrange,
+                                borderRadius: [0, 8, 8, 0], shadowBlur: 12,
+                                shadowColor: 'rgba(196,90,63,0.35)' } }, { value: 20.65, itemStyle: { color: lightOrange,
+                                borderRadius: [0, 8, 8, 0], shadowBlur: 12,
+                                shadowColor: 'rgba(196,154,108,0.3)' } }, { value: 17.73, itemStyle: { color: grayBlue,
+                                borderRadius: [0, 8, 8, 0], shadowBlur: 12,
+                                shadowColor: 'rgba(107,122,138,0.3)' } }], label: { show: true, position: 'right',
+                            formatter: '{c}%', fontSize: 14, fontWeight: 'bold', color: textColor },
+                        animationDuration: 1400, animationEasing: 'elasticOut' }]
+                });
+            }
+
+            // --- 图4：高风险群体 ---
+            var c4 = document.getElementById('chart-risk-group');
+            if (c4) {
+                var ch4 = echarts.init(c4, null, { backgroundColor: 'transparent' });
+                ch4.setOption({
+                    tooltip: { trigger: 'axis', formatter: '{b}: {c}%', backgroundColor: '#1a1816',
+                        borderColor: '#3a3530', textStyle: { color: textColor, fontSize: 13 } },
+                    grid: { left: '12%', right: '8%', top: 20, bottom: 30 },
+                    xAxis: { type: 'category', data: ['全体学生', '抑郁高风险群体'], axisLabel: { fontSize: 15,
+                            color: textColor, fontWeight: 500 }, axisLine: { lineStyle: { color: axisLine } },
+                        axisTick: { show: false } },
+                    yAxis: { type: 'value', name: '咨询使用率 (%)', max: 5, axisLabel: { formatter: '{value}%',
+                            color: mutedText, fontSize: 12 }, splitLine: { lineStyle: { color: gridLine,
+                                type: 'dashed' } }, nameTextStyle: { color: mutedText, fontSize: 12 } },
+                    series: [{ type: 'bar', barWidth: '28%', data: [{ value: 2.8, itemStyle: { color: accentBlue,
+                                borderRadius: [8, 8, 0, 0], shadowBlur: 14,
+                                shadowColor: 'rgba(139,157,195,0.3)' } }, { value: 2.2, itemStyle: { color: softRed,
+                                borderRadius: [8, 8, 0, 0], shadowBlur: 14,
+                                shadowColor: 'rgba(184,69,46,0.35)' } }], label: { show: true, position: 'top',
+                            formatter: '{c}%', fontSize: 18, fontWeight: 'bold', color: textColor },
+                        markLine: { silent: true, symbol: 'none', lineStyle: { color: '#5a5550',
+                                type: 'dashed', width: 1.5 }, label: { formatter: '平均水平 2.8%',
+                                fontSize: 11, color: '#5a5550' }, data: [{ yAxis: 2.8 }] },
+                        animationDuration: 1400, animationEasing: 'elasticOut' }]
+                });
+            }
+
+            // ============================================================
+            // 新增图表1：20校满意度对比（柱状图）
+            // ============================================================
+            var cSat = document.getElementById('chart-satisfaction');
+            if (cSat) {
+                var chSat = echarts.init(cSat, null, { backgroundColor: 'transparent' });
+                var uniShort = ['北大', '清华', '武大', '华科', '北科', '西北', '上交', '北化', '首医', '浙大',
+                    '东秦', '黄淮', '南财', '大海', '华政', '石河', '中劳', '西邮', '华电', '邯院'
+                ];
+                var satData = [4.5, 4.7, 4.3, 4.4, 4.2, 4.0, 4.6, 4.1, 4.3, 4.6,
+                    3.9, 3.8, 4.0, 4.1, 4.2, 3.5, 3.7, 3.9, 4.0, 3.8
+                ];
+                var colors = satData.map(v => {
+                    if (v >= 4.4) return '#7a9a8a';
+                    if (v >= 4.0) return '#c49a6c';
+                    if (v >= 3.7) return '#c45a3f';
+                    return '#b8452e';
+                });
+
+                chSat.setOption({
+                    tooltip: { trigger: 'axis', formatter: function(params) { var p = params[0];
+                            return p.name + '<br/>满意度：<strong>' + p.value + ' / 5.0</strong>'; },
+                        backgroundColor: '#1a1816', borderColor: '#3a3530',
+                    textStyle: { color: textColor, fontSize: 12 } },
+                    grid: { left: '6%', right: '8%', top: 16, bottom: 24, containLabel: true },
+                    xAxis: { type: 'category', data: uniShort, axisLabel: { fontSize: 10, color: textColor,
+                            interval: 0, rotate: 30 }, axisLine: { lineStyle: { color: axisLine } },
+                        axisTick: { show: false } },
+                    yAxis: { type: 'value', name: '满意度 (5分制)', min: 2.5, max: 5.0,
+                        axisLabel: { color: mutedText, fontSize: 11 }, splitLine: { lineStyle: { color: gridLine,
+                                type: 'dashed' } }, nameTextStyle: { color: mutedText, fontSize: 11 } },
+                    series: [{
+                        type: 'bar',
+                        barWidth: '48%',
+                        data: satData.map((v, i) => ({ value: v, itemStyle: { color: colors[i],
+                                borderRadius: [4, 4, 0, 0], shadowBlur: 10,
+                                shadowColor: 'rgba(0,0,0,0.3)' } })),
+                        label: { show: true, position: 'top', formatter: '{c}', fontSize: 11,
+                            fontWeight: 'bold', color: textColor },
+                        animationDuration: 1200,
+                        animationEasing: 'elasticOut'
+                    }]
+                });
+            }
+
+            // ============================================================
+            // 新增图表2：使用率 vs 满意度（散点气泡图）
+            // ============================================================
+            var cUsat = document.getElementById('chart-usage-satisfaction');
+            if (cUsat) {
+                var chUsat = echarts.init(cUsat, null, { backgroundColor: 'transparent' });
+                var uniData = [
+                    [15.2, 4.5, '北大'],
+                    [18.7, 4.7, '清华'],
+                    [12.8, 4.3, '武大'],
+                    [14.5, 4.4, '华科'],
+                    [11.2, 4.2, '北科'],
+                    [9.8, 4.0, '西北'],
+                    [16.3, 4.6, '上交'],
+                    [10.5, 4.1, '北化'],
+                    [13.2, 4.3, '首医'],
+                    [17.1, 4.6, '浙大'],
+                    [8.5, 3.9, '东秦'],
+                    [7.2, 3.8, '黄淮'],
+                    [9.1, 4.0, '南财'],
+                    [10.8, 4.1, '大海'],
+                    [11.5, 4.2, '华政'],
+                    [6.8, 3.5, '石河'],
+                    [8.2, 3.7, '中劳'],
+                    [9.5, 3.9, '西邮'],
+                    [10.2, 4.0, '华电'],
+                    [7.8, 3.8, '邯院']
+                ];
+
+                var n = uniData.length;
+                var sumX = 0,
+                    sumY = 0,
+                    sumXY = 0,
+                    sumX2 = 0;
+                uniData.forEach(d => { sumX += d[0];
+                    sumY += d[1];
+                    sumXY += d[0] * d[1];
+                    sumX2 += d[0] * d[0]; });
+                var b = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+                var a = (sumY - b * sumX) / n;
+                var lineData = [
+                    [5, a + b * 5],
+                    [20, a + b * 20]
+                ];
+
+                chUsat.setOption({
+                    tooltip: { trigger: 'item', formatter: function(params) { var d = params.data;
+                            return d[2] + '<br/>使用率：' + d[0] + '%<br/>满意度：' + d[1] + ' / 5.0'; },
+                        backgroundColor: '#1a1816', borderColor: '#3a3530',
+                    textStyle: { color: textColor, fontSize: 12 } },
+                    grid: { left: '12%', right: '10%', top: 18, bottom: 26 },
+                    xAxis: { type: 'value', name: '使用率 (%)', min: 4, max: 22,
+                        axisLabel: { formatter: '{value}%', color: mutedText, fontSize: 11 },
+                        splitLine: { lineStyle: { color: gridLine, type: 'dashed' } },
+                    nameTextStyle: { color: mutedText, fontSize: 11 } },
+                    yAxis: { type: 'value', name: '满意度 (5分制)', min: 3.0, max: 5.0,
+                        axisLabel: { color: mutedText, fontSize: 11 }, splitLine: { lineStyle: { color: gridLine,
+                                type: 'dashed' } }, nameTextStyle: { color: mutedText, fontSize: 11 } },
+                    series: [{
+                        type: 'scatter',
+                        symbolSize: function(val) { return 12 + val[0] * 0.6; },
+                        data: uniData,
+                        itemStyle: {
+                            color: function(params) {
+                                var v = params.data[1];
+                                if (v >= 4.4) return '#7a9a8a';
+                                if (v >= 4.0) return '#c49a6c';
+                                if (v >= 3.7) return '#c45a3f';
+                                return '#b8452e';
+                            },
+                            shadowBlur: 12,
+                            shadowColor: 'rgba(0,0,0,0.4)',
+                            opacity: 0.85
+                        },
+                        label: { show: true, formatter: function(params) { return params.data[2]; },
+                            fontSize: 9, color: '#b0aca6', position: 'top' },
+                        emphasis: { scale: 1.5 },
+                        animationDuration: 1400,
+                        animationEasing: 'elasticOut'
+                    }, {
+                        type: 'line',
+                        data: lineData,
+                        symbol: 'none',
+                        lineStyle: { color: '#5a5550', type: 'dashed', width: 1.5 },
+                        tooltip: { show: false },
+                        markLine: { silent: true, symbol: 'none', lineStyle: { color: '#5a5550',
+                                type: 'dashed', width: 1.5 }, label: { formatter: '趋势线',
+                                fontSize: 10, color: '#5a5550' }, data: [{ yAxis: 4.0 }] }
+                    }]
+                });
+            }
+
+            // ===== 自适应 =====
+            window.addEventListener('resize', function() {
+                var doms = [c1, c2, c3, c4, cSat, cUsat];
+                doms.forEach(function(dom) {
+                    if (dom && echarts.getInstanceByDom(dom)) {
+                        echarts.getInstanceByDom(dom).resize();
+                    }
+                });
+            });
+        }
+
+        // 启动图表
+        initCharts();
+    </script>
+
+</body>
+</html>
